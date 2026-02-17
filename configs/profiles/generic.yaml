@@ -1,0 +1,7 @@
+name: generic
+notes: Generic defaults with no domain-specific rules.
+time:
+  force_column: null
+groups: {}
+filters: {}
+smoothing: {}

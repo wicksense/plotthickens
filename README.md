@@ -1,0 +1,18 @@
+# PlotThickens
+
+PlotThickens is a local-first, generic time-series plotting tool for messy real-world datasets.
+
+## v1 goals
+- Infer likely time column automatically
+- Infer numeric/categorical columns
+- Suggest structural groups (e.g., x/y/z families)
+- Generate grouped + single plots
+- Produce inference and summary reports
+- Support user overrides via config
+
+## Status
+Day 1 scaffold in progress.
+
+## Planned interfaces
+- CLI: `plotthickens --input <file|dir> --output <dir>`
+- Web UI (Streamlit): one-click generate + guided refine
