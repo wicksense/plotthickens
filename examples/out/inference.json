@@ -1,0 +1,510 @@
+{
+  "input": "/home/r/Nextcloud/Work/Data",
+  "files_found": 1,
+  "results": [
+    {
+      "file": "/home/r/Nextcloud/Work/Data/data-2026-02-04-15-15-32.691006-Scooter-SLESP5010.csv",
+      "rows_sampled": 5000,
+      "time_inference": {
+        "selected": "UnixTime",
+        "confidence": 0.9972,
+        "candidates": [
+          {
+            "column": "UnixTime",
+            "score": 0.9972,
+            "parse_rate": 1.0,
+            "monotonic_rate": 0.9908,
+            "uniqueness_rate": 0.9906,
+            "reasons": [
+              "name_hint",
+              "high_parse_rate:1.00",
+              "mostly_monotonic:0.99",
+              "high_uniqueness:0.99",
+              "parse_mode:unix-ms"
+            ]
+          }
+        ]
+      },
+      "schema": {
+        "columns": [
+          {
+            "name": "UnixTime",
+            "type": "time",
+            "missing_rate": 0.0,
+            "non_null_count": 5000,
+            "unique_count": 4953
+          },
+          {
+            "name": "Temperature",
+            "type": "categorical",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 224
+          },
+          {
+            "name": "Pressure",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 1951
+          },
+          {
+            "name": "Humidity",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 2919
+          },
+          {
+            "name": "ExtTemperature",
+            "type": "text",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 135
+          },
+          {
+            "name": "ExtHumidity",
+            "type": "text",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 349
+          },
+          {
+            "name": "PM1_0_STD",
+            "type": "categorical",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 3
+          },
+          {
+            "name": "PM2_5_STD",
+            "type": "categorical",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 4
+          },
+          {
+            "name": "PM10_STD",
+            "type": "categorical",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 4
+          },
+          {
+            "name": "PM1_0_ENV",
+            "type": "categorical",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 3
+          },
+          {
+            "name": "PM2_5_ENV",
+            "type": "categorical",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 4
+          },
+          {
+            "name": "PM10_ENV",
+            "type": "categorical",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 4
+          },
+          {
+            "name": "PM0_3_Count",
+            "type": "categorical",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 77
+          },
+          {
+            "name": "PM0_5_Count",
+            "type": "categorical",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 72
+          },
+          {
+            "name": "PM1_0_Count",
+            "type": "categorical",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 10
+          },
+          {
+            "name": "PM2_5_Count",
+            "type": "boolean-like",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 2
+          },
+          {
+            "name": "PM5_0_Count",
+            "type": "boolean-like",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 2
+          },
+          {
+            "name": "PM10_Count",
+            "type": "boolean-like",
+            "missing_rate": 0.9102,
+            "non_null_count": 449,
+            "unique_count": 1
+          },
+          {
+            "name": "Yaw",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 4041
+          },
+          {
+            "name": "Pitch",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 4044
+          },
+          {
+            "name": "Roll",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 4040
+          },
+          {
+            "name": "AccX",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 2012
+          },
+          {
+            "name": "AccY",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 2400
+          },
+          {
+            "name": "AccZ",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 2314
+          },
+          {
+            "name": "GyroX",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 3440
+          },
+          {
+            "name": "GyroY",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 3862
+          },
+          {
+            "name": "GyroZ",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 3682
+          },
+          {
+            "name": "MagX",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 4044
+          },
+          {
+            "name": "MagY",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 4043
+          },
+          {
+            "name": "MagZ",
+            "type": "text",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 4044
+          },
+          {
+            "name": "Lux",
+            "type": "categorical",
+            "missing_rate": 0.1912,
+            "non_null_count": 4044,
+            "unique_count": 170
+          },
+          {
+            "name": "GpsTime",
+            "type": "boolean-like",
+            "missing_rate": 1.0,
+            "non_null_count": 0,
+            "unique_count": 0
+          },
+          {
+            "name": "Latitude",
+            "type": "boolean-like",
+            "missing_rate": 1.0,
+            "non_null_count": 0,
+            "unique_count": 0
+          },
+          {
+            "name": "Longitude",
+            "type": "boolean-like",
+            "missing_rate": 1.0,
+            "non_null_count": 0,
+            "unique_count": 0
+          },
+          {
+            "name": "Altitude",
+            "type": "boolean-like",
+            "missing_rate": 1.0,
+            "non_null_count": 0,
+            "unique_count": 0
+          },
+          {
+            "name": "GpsSpeedKph",
+            "type": "boolean-like",
+            "missing_rate": 1.0,
+            "non_null_count": 0,
+            "unique_count": 0
+          },
+          {
+            "name": "TrackAngle",
+            "type": "boolean-like",
+            "missing_rate": 1.0,
+            "non_null_count": 0,
+            "unique_count": 0
+          },
+          {
+            "name": "GPSError",
+            "type": "boolean-like",
+            "missing_rate": 1.0,
+            "non_null_count": 0,
+            "unique_count": 0
+          },
+          {
+            "name": "BLEUnixTime",
+            "type": "boolean-like",
+            "missing_rate": 1.0,
+            "non_null_count": 0,
+            "unique_count": 0
+          },
+          {
+            "name": "BLESpeedRaw",
+            "type": "text",
+            "missing_rate": 0.9078,
+            "non_null_count": 461,
+            "unique_count": 189
+          },
+          {
+            "name": "RangeKMActual",
+            "type": "categorical",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 4
+          },
+          {
+            "name": "RangeKMPred",
+            "type": "categorical",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 4
+          },
+          {
+            "name": "TotalMileage",
+            "type": "text",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 16
+          },
+          {
+            "name": "TotalOperationTime",
+            "type": "categorical",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 5
+          },
+          {
+            "name": "TotalRidingTime",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 2
+          },
+          {
+            "name": "ControllerTemp",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 2
+          },
+          {
+            "name": "ControllerV",
+            "type": "text",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 36
+          },
+          {
+            "name": "AvgSpeed",
+            "type": "text",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 18
+          },
+          {
+            "name": "SpeedLimit",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 1
+          },
+          {
+            "name": "OperatingMode",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 1
+          },
+          {
+            "name": "KersLevel",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 1
+          },
+          {
+            "name": "SingleMileage",
+            "type": "text",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 38
+          },
+          {
+            "name": "SingleOperationTime",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 2
+          },
+          {
+            "name": "PowerW",
+            "type": "text",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 46
+          },
+          {
+            "name": "CruiseControl",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 1
+          },
+          {
+            "name": "BatteryCapacityFactory",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 1
+          },
+          {
+            "name": "BatteryOverflowTimes",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 1
+          },
+          {
+            "name": "BatteryOverdischargeTimes",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 1
+          },
+          {
+            "name": "BatteryRemainingCap",
+            "type": "text",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 14
+          },
+          {
+            "name": "BatteryRemainingPct",
+            "type": "categorical",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 4
+          },
+          {
+            "name": "BatteryCurrent",
+            "type": "text",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 38
+          },
+          {
+            "name": "BatteryVoltage",
+            "type": "text",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 37
+          },
+          {
+            "name": "BatteryTemp1",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 2
+          },
+          {
+            "name": "BatteryTemp2",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 2
+          },
+          {
+            "name": "BatteryBalanceStatus",
+            "type": "categorical",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 8
+          },
+          {
+            "name": "BatteryUndervoltage",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 1
+          },
+          {
+            "name": "BatteryOvervoltage",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 1
+          },
+          {
+            "name": "BatteryHealth",
+            "type": "boolean-like",
+            "missing_rate": 0.9908,
+            "non_null_count": 46,
+            "unique_count": 1
+          }
+        ]
+      }
+    }
+  ]
+}

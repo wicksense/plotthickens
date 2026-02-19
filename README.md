@@ -11,7 +11,13 @@ PlotThickens is a local-first, generic time-series plotting tool for messy real-
 - Support user overrides via config
 
 ## Status
-Day 1 scaffold in progress.
+Day 2 inference wiring in progress.
+
+## Current CLI output
+- `inference.json` with:
+  - files discovered
+  - inferred time column + confidence/candidates
+  - per-column inferred type and basic stats
 
 ## Planned interfaces
 - CLI: `plotthickens --input <file|dir> --output <dir>`
