@@ -22,7 +22,7 @@ def infer_column_types(df: pd.DataFrame, time_column: str | None = None) -> dict
             n = max(1, len(s.dropna()))
             uniq_rate = float(uniq / n)
 
-            if num_rate > 0.9:
+            if as_num.notna().sum() >= 3 and num_rate >= 0.2:
                 inferred = "numeric"
             elif uniq <= 2 and n > 0:
                 inferred = "boolean-like"

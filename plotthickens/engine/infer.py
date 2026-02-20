@@ -5,6 +5,7 @@ from typing import Any
 
 import pandas as pd
 
+from .group_inference import infer_groups
 from .schema_inference import infer_column_types
 from .time_inference import infer_time_column
 
@@ -25,6 +26,8 @@ def run_inference(input_path: Path, sample_rows: int | None = 20000) -> dict[str
         df = pd.read_csv(f, nrows=sample_rows)
         time_info = infer_time_column(df)
         schema = infer_column_types(df, time_column=time_info.get("selected"))
+        numeric_cols = [c["name"] for c in schema["columns"] if c["type"] == "numeric"]
+        grouping = infer_groups(numeric_cols)
 
         results.append(
             {
@@ -32,6 +35,7 @@ def run_inference(input_path: Path, sample_rows: int | None = 20000) -> dict[str
                 "rows_sampled": int(len(df)),
                 "time_inference": time_info,
                 "schema": schema,
+                "group_inference": grouping,
             }
         )
 
