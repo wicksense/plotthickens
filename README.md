@@ -18,6 +18,9 @@ Day 2 inference wiring in progress.
   - files discovered
   - inferred time column + confidence/candidates
   - per-column inferred type and basic stats
+  - generic structural group suggestions (axis/prefix family)
+- `summary.md` with a readable inference summary
+- optional `grouped_plots/` + `single_plots/` PNGs via `--make-plots`
 
 ## Planned interfaces
 - CLI: `plotthickens --input <file|dir> --output <dir>`
