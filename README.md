@@ -45,6 +45,53 @@ python -m plotthickens.cli \
   --make-plots
 ```
 
+## Override file guide (`--config`)
+
+Start from the example:
+
+```bash
+cp examples/override.example.yaml my_override.yaml
+```
+
+Supported keys in `my_override.yaml`:
+
+```yaml
+# 1) Force the time column (optional)
+time_column: UnixTime
+
+# 2) Remove noisy/unwanted columns (optional)
+exclude_columns:
+  - GPSError
+  - DebugFlag
+
+# 3) Force custom groups (optional)
+groups:
+  motion_axes:
+    - AccX
+    - AccY
+    - AccZ
+  orientation:
+    - Yaw
+    - Pitch
+    - Roll
+```
+
+Notes:
+- Group names are user-defined labels.
+- Each group should contain at least 2 existing columns.
+- If `groups` is provided, those override inferred groups.
+- Any column listed in `exclude_columns` is removed from schema and grouping.
+
+Validate quickly with dry-run:
+
+```bash
+python -m plotthickens.cli \
+  --input /path/to/data \
+  --output ./out \
+  --config my_override.yaml \
+  --dry-run
+```
+
 ## Planned interfaces
 - CLI: `plotthickens --input <file|dir> --output <dir>`
 - Web UI (Streamlit): one-click generate + guided refine
