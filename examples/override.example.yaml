@@ -1,0 +1,13 @@
+# Example user overrides
+time_column: UnixTime
+exclude_columns:
+  - GPSError
+groups:
+  motion_axes:
+    - AccX
+    - AccY
+    - AccZ
+  orientation:
+    - Yaw
+    - Pitch
+    - Roll

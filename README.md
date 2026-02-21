@@ -22,6 +22,29 @@ Day 2 inference wiring in progress.
 - `summary.md` with a readable inference summary
 - optional `grouped_plots/` + `single_plots/` PNGs via `--make-plots`
 
+## CLI quick usage
+
+```bash
+python -m plotthickens.cli --input /path/to/data --output ./out --make-plots
+```
+
+Dry-run (no files written):
+
+```bash
+python -m plotthickens.cli --input /path/to/data --output ./out --dry-run
+```
+
+Use profile + override config:
+
+```bash
+python -m plotthickens.cli \
+  --input /path/to/data \
+  --output ./out \
+  --profile generic \
+  --config examples/override.example.yaml \
+  --make-plots
+```
+
 ## Planned interfaces
 - CLI: `plotthickens --input <file|dir> --output <dir>`
 - Web UI (Streamlit): one-click generate + guided refine
