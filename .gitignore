@@ -5,3 +5,4 @@ output/
 examples/out_random/
 tmp_out/
 .DS_Store
+ui_out/

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -10,8 +11,97 @@ import streamlit as st
 
 
 st.set_page_config(page_title="PlotThickens", layout="wide")
+
+# Hide Streamlit's default top-right running status widget and use custom centered loader.
+st.markdown(
+    """
+    <style>
+    [data-testid="stStatusWidget"] { display: none !important; }
+    @keyframes pt-bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; }
+      40% { transform: scale(1.0); opacity: 1; }
+    }
+    .pt-loader-wrap { text-align:center; padding: 30px 0; }
+    .pt-loader-title { font-size: 28px; font-weight: 700; margin-top: 10px; }
+    .pt-loader-sub { font-size: 14px; opacity: 0.8; margin-top: 4px; }
+    .pt-dots { display:inline-flex; gap: 10px; margin-top: 10px; }
+    .pt-dot {
+      width: 16px; height: 16px; border-radius: 999px;
+      background: var(--text-color); animation: pt-bounce 1.3s infinite ease-in-out;
+    }
+    .pt-dot:nth-child(2) { animation-delay: 0.15s; }
+    .pt-dot:nth-child(3) { animation-delay: 0.3s; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.title("PlotThickens")
 st.caption("Infer, group, and visualize time-series data with minimal setup.")
+
+
+def render_outputs(out_dir: Path):
+    inference_file = out_dir / "inference.json"
+    summary_file = out_dir / "summary.md"
+
+    if inference_file.exists():
+        obj = json.loads(inference_file.read_text(encoding="utf-8"))
+        results = obj.get("results", [])
+        first = results[0] if results else {}
+        t = first.get("time_inference", {})
+        groups = first.get("group_inference", {}).get("groups", [])
+
+        st.subheader("PlotThickens Summary")
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown(f"- Input: `{obj.get('input','')}`")
+            if first.get("file"):
+                st.markdown(f"- File: `{Path(first.get('file')).name}`")
+            if first.get("rows_sampled") is not None:
+                st.markdown(f"- Rows sampled: {first.get('rows_sampled')}")
+            st.markdown(f"- Files found: {obj.get('files_found', 0)}")
+            st.markdown(f"- Time column: `{t.get('selected')}` (confidence {t.get('confidence')})")
+        with c2:
+            right_lines = [f"- Groups inferred: {len(groups)}"]
+            for g in groups:
+                cols = ", ".join(g.get("columns", []))
+                right_lines.append(f"  - `{g.get('name')}`: {cols}")
+            st.markdown("\n".join(right_lines))
+
+    elif summary_file.exists():
+        # fallback if inference.json missing
+        st.subheader("PlotThickens Summary")
+        st.markdown(summary_file.read_text(encoding="utf-8"))
+    else:
+        st.info("No summary found yet.")
+
+    st.subheader("Generated plot files")
+    pngs = sorted(out_dir.glob("**/*.png"))
+    st.write(f"Found {len(pngs)} PNG files")
+
+    show_previews = st.checkbox("Display plot previews", value=True, key="show_previews")
+    max_preview = st.slider("Max previews", min_value=1, max_value=30, value=8, key="max_previews")
+
+    # Show previews first
+    if show_previews and pngs:
+        st.markdown("### Plot previews")
+        preview_files = pngs[:max_preview]
+        cols = st.columns(2)
+        for i, p in enumerate(preview_files):
+            rel = p.relative_to(out_dir)
+            with cols[i % 2]:
+                st.image(p.read_bytes(), caption=str(rel), use_container_width=True)
+
+    # Then file list
+    st.markdown("### Plot file list")
+    for p in pngs[:50]:
+        rel = p.relative_to(out_dir)
+        with st.expander(f"{rel}", expanded=False):
+            st.code(str(p))
+
+    if len(pngs) > 50:
+        st.caption(f"Showing first 50 files of {len(pngs)} total")
+
 
 with st.sidebar:
     st.header("Run settings")
@@ -20,12 +110,24 @@ with st.sidebar:
     sample_rows = st.number_input("Sample rows", min_value=100, max_value=1_000_000, value=20000, step=100)
     make_plots = st.checkbox("Generate plots", value=True)
     dry_run = st.checkbox("Dry run", value=False)
+    clear_output = st.checkbox("Clear output folder before run", value=True)
     profile = st.text_input("Profile", value="generic")
 
     st.markdown("---")
     uploaded_cfg = st.file_uploader("Override config YAML (optional)", type=["yaml", "yml"])
 
 run = st.button("Run PlotThickens", type="primary")
+
+if "last_output_path" not in st.session_state:
+    st.session_state.last_output_path = None
+if "last_stdout" not in st.session_state:
+    st.session_state.last_stdout = ""
+if "last_stderr" not in st.session_state:
+    st.session_state.last_stderr = ""
+if "last_ok" not in st.session_state:
+    st.session_state.last_ok = None
+if "last_cmd" not in st.session_state:
+    st.session_state.last_cmd = ""
 
 if run:
     cmd = [
@@ -47,51 +149,73 @@ if run:
     if dry_run:
         cmd.append("--dry-run")
 
-    tmp_cfg_path = None
     if uploaded_cfg is not None:
         cfg_text = uploaded_cfg.getvalue().decode("utf-8")
         tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False)
         tmp.write(cfg_text)
         tmp.flush()
         tmp.close()
-        tmp_cfg_path = tmp.name
-        cmd.extend(["--config", tmp_cfg_path])
+        cmd.extend(["--config", tmp.name])
 
-    st.code(" ".join(cmd), language="bash")
-
-    proc = subprocess.run(cmd, capture_output=True, text=True)
-    if proc.returncode == 0:
-        st.success("Run completed")
-    else:
-        st.error(f"Run failed (exit {proc.returncode})")
-
-    if proc.stdout:
-        st.subheader("CLI output")
-        st.code(proc.stdout)
-    if proc.stderr:
-        st.subheader("CLI warnings/errors")
-        st.code(proc.stderr)
+    st.session_state.last_cmd = " ".join(cmd)
 
     out_dir = Path(output_path)
-    inference_file = out_dir / "inference.json"
-    summary_file = out_dir / "summary.md"
+    if clear_output and out_dir.exists() and not dry_run:
+        shutil.rmtree(out_dir, ignore_errors=True)
 
-    col1, col2 = st.columns(2)
-    with col1:
-        if inference_file.exists():
-            st.subheader("inference.json")
-            obj = json.loads(inference_file.read_text(encoding="utf-8"))
-            st.json(obj)
-    with col2:
-        if summary_file.exists():
-            st.subheader("summary.md")
-            st.markdown(summary_file.read_text(encoding="utf-8"))
+    loading_box = st.empty()
+    loading_box.markdown(
+        """
+        <div class='pt-loader-wrap'>
+          <div style='font-size: 56px;'>⏳</div>
+          <div class='pt-loader-title'>PlotThickens is running...</div>
+          <div class='pt-loader-sub'>Inferring schema, grouping signals, and generating plots</div>
+          <div class='pt-dots'>
+            <div class='pt-dot'></div>
+            <div class='pt-dot'></div>
+            <div class='pt-dot'></div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+
+    loading_box.empty()
+
+    st.session_state.last_ok = proc.returncode == 0
+    st.session_state.last_stdout = proc.stdout or ""
+    st.session_state.last_stderr = proc.stderr or ""
+    st.session_state.last_output_path = output_path
+
+# Always render latest run state (survives widget reruns)
+if st.session_state.last_cmd:
+    st.code(st.session_state.last_cmd, language="bash")
+
+if st.session_state.last_ok is True:
+    st.success("Run completed")
+elif st.session_state.last_ok is False:
+    st.error("Run failed")
+
+inference_obj = None
+if st.session_state.last_output_path:
+    out_dir = Path(st.session_state.last_output_path)
     if out_dir.exists():
-        st.subheader("Generated plot files")
-        pngs = sorted(out_dir.glob("**/*.png"))
-        st.write(f"Found {len(pngs)} PNG files")
-        for p in pngs[:30]:
-            st.write(f"- `{p.relative_to(out_dir)}`")
-        if len(pngs) > 30:
-            st.caption(f"Showing first 30 of {len(pngs)}")
+        render_outputs(out_dir)
+        inf = out_dir / "inference.json"
+        if inf.exists():
+            inference_obj = json.loads(inf.read_text(encoding="utf-8"))
+
+if st.session_state.last_stdout:
+    st.subheader("CLI output")
+    st.code(st.session_state.last_stdout)
+if st.session_state.last_stderr:
+    st.subheader("CLI warnings/errors")
+    st.code(st.session_state.last_stderr)
+
+with st.expander("inference.json", expanded=False):
+    if inference_obj is not None:
+        st.json(inference_obj)
+    else:
+        st.info("No inference.json found yet.")

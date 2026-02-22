@@ -23,7 +23,7 @@ def write_summary(report: dict, output_root: Path):
         t = r.get("time_inference", {})
         groups = r.get("group_inference", {}).get("groups", [])
         lines += [
-            f"## {Path(r.get('file','')).name}",
+            f"- File: `{Path(r.get('file','')).name}`",
             f"- Rows sampled: {r.get('rows_sampled')}",
             f"- Time column: `{t.get('selected')}` (confidence {t.get('confidence')})",
             f"- Groups inferred: {len(groups)}",
