@@ -10,8 +10,14 @@ def write_summary(report: dict, output_root: Path):
         "",
         f"- Input: `{report.get('input')}`",
         f"- Files found: {report.get('files_found', 0)}",
-        "",
     ]
+
+    if report.get("config_applied"):
+        lines.append("- Config applied: yes")
+    if report.get("config_warnings"):
+        lines.append(f"- Config warnings: {len(report.get('config_warnings', []))}")
+
+    lines.append("")
 
     for r in report.get("results", []):
         t = r.get("time_inference", {})
@@ -22,6 +28,12 @@ def write_summary(report: dict, output_root: Path):
             f"- Time column: `{t.get('selected')}` (confidence {t.get('confidence')})",
             f"- Groups inferred: {len(groups)}",
         ]
+
+        ow = r.get("override_warnings", [])
+        if ow:
+            lines.append(f"- Override warnings: {len(ow)}")
+            for w in ow:
+                lines.append(f"  - ⚠️ {w}")
         for g in groups:
             cols = ", ".join(g.get("columns", []))
             lines.append(f"  - `{g.get('name')}`: {cols}")

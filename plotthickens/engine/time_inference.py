@@ -53,8 +53,13 @@ def _parse_series(s: pd.Series) -> tuple[pd.Series, float, str]:
 
     # Fallback datetime parser for string-like columns
     if s.dtype == object:
-        t = pd.to_datetime(s, errors="coerce", utc=True)
-        return t, t.notna().mean(), "datetime"
+        # Use strict ISO parser for generic pass to avoid per-element fallback warnings.
+        t_iso = pd.to_datetime(s, errors="coerce", utc=True, format="ISO8601")
+        iso_rate = t_iso.notna().mean()
+        if iso_rate >= 0.6:
+            return t_iso, iso_rate, "datetime-iso"
+
+        return t_iso, iso_rate, "not-time-text"
 
     empty = pd.to_datetime(pd.Series([None] * len(s)), errors="coerce", utc=True)
     return empty, 0.0, "not-time"
