@@ -90,7 +90,7 @@ def render_outputs(out_dir: Path):
         for i, p in enumerate(preview_files):
             rel = p.relative_to(out_dir)
             with cols[i % 2]:
-                st.image(p.read_bytes(), caption=str(rel), use_container_width=True)
+                st.image(p.read_bytes(), caption=str(rel), width="stretch")
 
     # Then file list
     st.markdown("### Plot file list")
