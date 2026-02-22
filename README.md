@@ -92,6 +92,21 @@ python -m plotthickens.cli \
   --dry-run
 ```
 
+## Streamlit UI (minimal shell)
+
+Run locally:
+
+```bash
+streamlit run plotthickens/ui/app.py
+```
+
+Current UI features:
+- set input/output paths
+- toggle `make-plots` / `dry-run`
+- set sample rows + profile
+- upload optional override YAML
+- run CLI from UI and inspect `inference.json` / `summary.md`
+
 ## Planned interfaces
 - CLI: `plotthickens --input <file|dir> --output <dir>`
 - Web UI (Streamlit): one-click generate + guided refine
