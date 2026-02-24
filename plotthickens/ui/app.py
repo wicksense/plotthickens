@@ -79,13 +79,27 @@ def render_outputs(out_dir: Path):
     pngs = sorted(out_dir.glob("**/*.png"))
     st.write(f"Found {len(pngs)} PNG files")
 
+    name_filter = st.text_input(
+        "Filter plots by filename",
+        value="",
+        key="plot_name_filter",
+        placeholder="e.g. acc, gyro, temp",
+    )
+    if name_filter.strip():
+        q = name_filter.strip().lower()
+        filtered = [p for p in pngs if q in p.name.lower() or q in str(p.relative_to(out_dir)).lower()]
+    else:
+        filtered = pngs
+
+    st.caption(f"Showing {len(filtered)} of {len(pngs)} plots")
+
     show_previews = st.checkbox("Display plot previews", value=True, key="show_previews")
     max_preview = st.slider("Max previews", min_value=1, max_value=30, value=8, key="max_previews")
 
     # Show previews first
-    if show_previews and pngs:
+    if show_previews and filtered:
         st.markdown("### Plot previews")
-        preview_files = pngs[:max_preview]
+        preview_files = filtered[:max_preview]
         cols = st.columns(2)
         for i, p in enumerate(preview_files):
             rel = p.relative_to(out_dir)
@@ -94,13 +108,13 @@ def render_outputs(out_dir: Path):
 
     # Then file list
     st.markdown("### Plot file list")
-    for p in pngs[:50]:
+    for p in filtered[:50]:
         rel = p.relative_to(out_dir)
         with st.expander(f"{rel}", expanded=False):
             st.code(str(p))
 
-    if len(pngs) > 50:
-        st.caption(f"Showing first 50 files of {len(pngs)} total")
+    if len(filtered) > 50:
+        st.caption(f"Showing first 50 filtered files of {len(filtered)}")
 
 
 with st.sidebar:
