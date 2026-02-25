@@ -120,6 +120,12 @@ python -m plotthickens.cli \
 - `out/<file_stem>/grouped_plots/*.png`
 - `out/<file_stem>/single_plots/*.png`
 
+### Quick smoke test
+
+```bash
+python -m unittest tests/test_smoke.py
+```
+
 ---
 
 ## Override config guide (`--config`)
