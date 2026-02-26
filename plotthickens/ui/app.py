@@ -40,6 +40,19 @@ st.title("PlotThickens")
 st.caption("Infer, group, and visualize time-series data with minimal setup.")
 
 
+def render_run_state():
+    if st.session_state.last_ok is True:
+        st.success("Run completed")
+    elif st.session_state.last_ok is False:
+        st.error("Run failed")
+    elif st.session_state.last_cmd:
+        st.info("Ready — previous run details are loaded below.")
+
+    if st.session_state.last_cmd:
+        with st.expander("Last command", expanded=False):
+            st.code(st.session_state.last_cmd, language="bash")
+
+
 def render_outputs(out_dir: Path):
     inference_file = out_dir / "inference.json"
     summary_file = out_dir / "summary.md"
@@ -52,21 +65,23 @@ def render_outputs(out_dir: Path):
         groups = first.get("group_inference", {}).get("groups", [])
 
         st.subheader("PlotThickens Summary")
+
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Files found", obj.get("files_found", 0))
+        m2.metric("Rows sampled", first.get("rows_sampled") or 0)
+        m3.metric("Groups inferred", len(groups))
+
         c1, c2 = st.columns(2)
         with c1:
             st.markdown(f"- Input: `{obj.get('input','')}`")
             if first.get("file"):
                 st.markdown(f"- File: `{Path(first.get('file')).name}`")
-            if first.get("rows_sampled") is not None:
-                st.markdown(f"- Rows sampled: {first.get('rows_sampled')}")
-            st.markdown(f"- Files found: {obj.get('files_found', 0)}")
             st.markdown(f"- Time column: `{t.get('selected')}` (confidence {t.get('confidence')})")
         with c2:
-            right_lines = [f"- Groups inferred: {len(groups)}"]
+            st.markdown("- Group details")
             for g in groups:
                 cols = ", ".join(g.get("columns", []))
-                right_lines.append(f"  - `{g.get('name')}`: {cols}")
-            st.markdown("\n".join(right_lines))
+                st.markdown(f"  - `{g.get('name')}`: {cols}")
 
     elif summary_file.exists():
         # fallback if inference.json missing
@@ -204,13 +219,7 @@ if run:
     st.session_state.last_output_path = output_path
 
 # Always render latest run state (survives widget reruns)
-if st.session_state.last_cmd:
-    st.code(st.session_state.last_cmd, language="bash")
-
-if st.session_state.last_ok is True:
-    st.success("Run completed")
-elif st.session_state.last_ok is False:
-    st.error("Run failed")
+render_run_state()
 
 inference_obj = None
 if st.session_state.last_output_path:
