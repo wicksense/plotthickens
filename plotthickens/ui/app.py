@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import io
 import json
 import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 import streamlit as st
@@ -53,6 +55,14 @@ def render_run_state():
             st.code(st.session_state.last_cmd, language="bash")
 
 
+def _build_plots_zip_bytes(out_dir: Path) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for p in sorted(out_dir.glob("**/*.png")):
+            zf.writestr(str(p.relative_to(out_dir)), p.read_bytes())
+    return buf.getvalue()
+
+
 def render_outputs(out_dir: Path):
     inference_file = out_dir / "inference.json"
     summary_file = out_dir / "summary.md"
@@ -89,6 +99,25 @@ def render_outputs(out_dir: Path):
         st.markdown(summary_file.read_text(encoding="utf-8"))
     else:
         st.info("No summary found yet.")
+
+    # Quick downloads
+    dl1, dl2, dl3 = st.columns(3)
+    with dl1:
+        if summary_file.exists():
+            st.download_button(
+                "Download summary.md",
+                data=summary_file.read_text(encoding="utf-8"),
+                file_name="summary.md",
+                mime="text/markdown",
+            )
+    with dl2:
+        if inference_file.exists():
+            st.download_button(
+                "Download inference.json",
+                data=inference_file.read_text(encoding="utf-8"),
+                file_name="inference.json",
+                mime="application/json",
+            )
 
     st.subheader("Generated plot files")
     pngs = sorted(out_dir.glob("**/*.png"))
@@ -131,21 +160,15 @@ def render_outputs(out_dir: Path):
     if len(filtered) > 50:
         st.caption(f"Showing first 50 filtered files of {len(filtered)}")
 
+    if pngs:
+        zip_bytes = _build_plots_zip_bytes(out_dir)
+        st.download_button(
+            "Download plots.zip",
+            data=zip_bytes,
+            file_name="plots.zip",
+            mime="application/zip",
+        )
 
-with st.sidebar:
-    st.header("Run settings")
-    input_path = st.text_input("Input file/folder", value="/home/r/Nextcloud/Work/Data")
-    output_path = st.text_input("Output folder", value=str(Path.cwd() / "ui_out"))
-    sample_rows = st.number_input("Sample rows", min_value=100, max_value=1_000_000, value=20000, step=100)
-    make_plots = st.checkbox("Generate plots", value=True)
-    dry_run = st.checkbox("Dry run", value=False)
-    clear_output = st.checkbox("Clear output folder before run", value=True)
-    profile = st.text_input("Profile", value="generic")
-
-    st.markdown("---")
-    uploaded_cfg = st.file_uploader("Override config YAML (optional)", type=["yaml", "yml"])
-
-run = st.button("Run PlotThickens", type="primary")
 
 if "last_output_path" not in st.session_state:
     st.session_state.last_output_path = None
@@ -158,7 +181,40 @@ if "last_ok" not in st.session_state:
 if "last_cmd" not in st.session_state:
     st.session_state.last_cmd = ""
 
+# Persist commonly edited run controls across reruns
+st.session_state.setdefault("input_path", "/home/r/Nextcloud/Work/Data")
+st.session_state.setdefault("output_path", str(Path.cwd() / "ui_out"))
+st.session_state.setdefault("sample_rows", 20000)
+st.session_state.setdefault("make_plots", True)
+st.session_state.setdefault("dry_run", False)
+st.session_state.setdefault("clear_output", True)
+st.session_state.setdefault("profile", "generic")
+
+with st.sidebar:
+    st.header("Run settings")
+    input_path = st.text_input("Input file/folder", key="input_path")
+    output_path = st.text_input("Output folder", key="output_path")
+    sample_rows = st.number_input("Sample rows", min_value=100, max_value=1_000_000, step=100, key="sample_rows")
+    make_plots = st.checkbox("Generate plots", key="make_plots")
+    dry_run = st.checkbox("Dry run", key="dry_run")
+    clear_output = st.checkbox("Clear output folder before run", key="clear_output")
+    profile = st.text_input("Profile", key="profile")
+
+    st.markdown("---")
+    uploaded_cfg = st.file_uploader("Override config YAML (optional)", type=["yaml", "yml"])
+
+run = st.button("Run PlotThickens", type="primary")
+
 if run:
+    in_path = Path(input_path).expanduser()
+    if not in_path.exists():
+        st.session_state.last_ok = False
+        st.session_state.last_stderr = f"Input path does not exist: {in_path}"
+        st.session_state.last_stdout = ""
+        st.session_state.last_cmd = ""
+        st.session_state.last_output_path = output_path
+        st.stop()
+
     cmd = [
         sys.executable,
         "-m",
